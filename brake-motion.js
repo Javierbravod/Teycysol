@@ -49,7 +49,7 @@ export function createBrakeMotion(root, layers) {
   }
   return fraction => {
     // Amplified travel makes the motion legible in the assembly view.
-    const angle = T.MathUtils.degToRad(3.3) * fraction;
+    const angle = T.MathUtils.degToRad(6.5) * fraction;
     const [rearX, rearZ] = rotated(tailX, tailZ, angle);
     const [jawX, jawZ] = rotated(shoeX, shoeZ, angle);
     const pinX = rearX - Math.sqrt(linkLength**2 - rearZ**2);
