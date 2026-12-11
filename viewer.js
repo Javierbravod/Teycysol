@@ -15,7 +15,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.localClippingEnabl
 renderer.toneMapping=T.ACESFilmicToneMapping;stage.append(renderer.domElement);
 const scene=new T.Scene(),env=new T.PMREMGenerator(renderer),room=new RoomEnvironment();
 scene.environment=env.fromScene(room,.04).texture;room.dispose();env.dispose();
-const light=new T.DirectionalLight(0xfff1db,2.2);light.position.set(2,4,3);scene.add(light);
+const light=new T.DirectionalLight(0xfff7eb,1.65);light.position.set(2,4,3);scene.add(light);
 const camera=new T.PerspectiveCamera(34,1,.005,60),controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.minDistance=.09;controls.maxDistance=9;
 const bounds=new T.Box3(),center=new T.Vector3(),size=new T.Vector3(),plane=new T.Plane(new T.Vector3(0,-1,0),1);
@@ -45,8 +45,8 @@ function surface(mesh){
  const key=m.name.startsWith('Fundici')?'fundicion':m.name.startsWith('Acero')?'acero':m.name.startsWith('Forro')?'forro':null;
  if(!key)return;
  if(!skins.has(key))skins.set(key,[texture(key,true),texture(key+'-relieve',false)]);
- [m.map,m.bumpMap]=skins.get(key);m.color.set(0xffffff);m.bumpScale=key==='acero'?.00035:.0013;
- m.metalness=key==='acero'?.82:key==='fundicion'?.52:.08;m.roughness=key==='acero'?.38:key==='fundicion'?.72:.89;
+ [m.map,m.bumpMap]=skins.get(key);m.color.set(0xffffff);m.bumpScale=key==='acero'?.000025:.000075;
+ m.metalness=key==='acero'?.76:key==='fundicion'?.34:.04;m.roughness=key==='acero'?.46:key==='fundicion'?.78:.9;
  const geom=mesh.geometry,pos=geom.attributes.position,norm=geom.attributes.normal,uv=new Float32Array(pos.count*2);
  for(let i=0;i<pos.count;i++){
   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),a=Math.abs(norm.getX(i)),b=Math.abs(norm.getY(i)),c=Math.abs(norm.getZ(i));
@@ -77,3 +77,14 @@ $('wire').onchange=e=>materials.forEach(m=>m.wireframe=e.target.checked);
 $('slice').oninput=()=>ready&&cut();$('cut').onclick=()=>{if(ready){$('slice').value=$('slice').value==='100'?50:100;cut()}};
 document.querySelectorAll('[data-camera]').forEach(el=>el.onclick=()=>frame(el.dataset.camera));
 renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
+const documentsDialog=$('documents');
+function showDrawing(){
+ const selected=$('drawing').selectedOptions[0];
+ const path='/planos/'+selected.value;
+ $('docOpen').href=path;
+ $('sheet').title=selected.textContent;
+ $('sheet').src=path+'#view=Fit';
+}
+$('plans').onclick=()=>{documentsDialog.showModal();if(!$('sheet').hasAttribute('src'))showDrawing()};
+$('drawing').onchange=showDrawing;
+$('docClose').onclick=()=>documentsDialog.close();

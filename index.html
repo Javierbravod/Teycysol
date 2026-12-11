@@ -2,10 +2,14 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1b2a30"><title>Teycysol · Explorador 3D</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="stylesheet" href="/style.css"></head><body>
 <main id="stage" aria-label="Modelo tridimensional del freno TL250"></main>
 <header><img src="/minverso.png" alt="Minverso"><span>EXPLORADOR 3D</span></header>
-<div class="tools"><button id="panelToggle" aria-controls="panel">Capas</button><button id="cut">✂　Corte</button></div>
+<div class="tools"><button id="panelToggle" aria-controls="panel">Capas</button><button id="plans">Planos PDF</button><button id="cut">✂　Corte</button></div>
 <aside id="panel"><h1>Freno TL250</h1><p>Pinza de freno de Minera Candelaria con actuador Johnson BAAL250.</p><section><h2>Capas</h2><div class="row"><small id="count">Cargando componentes…</small><button id="all">Mostrar todas</button></div><div id="layers"></div></section>
 <section><h2>Visualización</h2><label>Malla de superficies <input id="wire" type="checkbox"></label><label for="slice">Corte horizontal <output id="level">Completo</output></label><input type="range" id="slice" min="0" max="100" value="100"><button id="fit">⌖　Encuadrar modelo</button></section><section class="source"><small>Modelo de origen</small><a href="/assets/TL250.blend" download>TL250 · Descargar Blender ↗</a><button id="plate">Ver placa Johnson ↗</button></section></aside>
 <div id="message" role="status">Cargando el modelo…</div><nav aria-label="Vistas de cámara"><button data-camera="persp" aria-pressed="true">Perspectiva</button><button data-camera="top">Superior</button><button data-camera="front">Frontal</button><button id="full" aria-label="Pantalla completa">⛶</button></nav>
 <footer><span>Arrastra para girar　 ·　 Rueda para acercar　 ·　 Botón derecho para desplazar</span><span id="total">Teycysol</span></footer>
 <dialog><button id="close">Cerrar ×</button><img src="/assets/placa.png" alt="Placa de identificación del actuador Johnson BAAL250"></dialog>
+<dialog id="documents" aria-labelledby="docTitle">
+<div class="doc-header"><h2 id="docTitle">Planos del TL250</h2><button id="docClose">Cerrar ×</button></div>
+<div class="doc-tools"><select id="drawing" aria-label="Elegir plano"><option value="general-tl250.pdf">Vista general · TL250</option><option value="B329021-P1.1.pdf">Conjunto de pinza · B329021-P1.1</option><option value="A3228-13.3.pdf">Actuador · A3228-13.3</option></select><a id="docOpen" target="_blank" rel="noopener">Abrir PDF ↗</a></div>
+<iframe id="sheet" title="Plano seleccionado del TL250"></iframe></dialog>
 <script type="module" src="/viewer.js"></script></body></html>
