@@ -1,3 +1,4 @@
+import {createBrakeMotion} from './brake-motion.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -20,7 +21,7 @@ const camera=new T.PerspectiveCamera(34,1,.005,60),controls=new OrbitControls(ca
 controls.enableDamping=true;controls.minDistance=.09;controls.maxDistance=9;
 const bounds=new T.Box3(),center=new T.Vector3(),size=new T.Vector3(),plane=new T.Plane(new T.Vector3(0,-1,0),1);
 const groups=Array.from({length:8},()=>[]),materials=new Set();
-const names=['Bancada','Palancas y ejes','Zapatas y forros','Actuador hidrÃ¡ulico','Interior del actuador','Bielas y retenedores','Placa Johnson','Herrajes'];
+const names=['Bancada','Palancas y ejes','Zapatas y forros','Actuador hidráulico','Interior del actuador','Bielas y retenedores','Placa Johnson','Herrajes'];
 const colors=['#afbd9d','#b9cddf','#ffd45b','#5cc7d5','#ef9885','#ba99e6','#efb551','#99acbd'];
 let view='persp',ready=false;
 function frame(next=view){
@@ -66,17 +67,35 @@ function cut(){
 new GLTFLoader().load('/assets/TL250.glb',gltf=>{
  scene.add(gltf.scene);bounds.setFromObject(gltf.scene);bounds.getCenter(center);bounds.getSize(size);
  gltf.scene.traverse(obj=>{if(obj.isMesh){groups[obj.userData.layer??0].push(obj);surface(obj)}});
+ applyMotion=createBrakeMotion(gltf.scene,groups); $('motion').disabled=false;
  groups.forEach((meshes,i)=>{
  const label=document.createElement('label');label.innerHTML='<i></i><span>'+names[i]+' <em>'+meshes.length+'</em></span><input type="checkbox" checked>';
  label.firstChild.style.background=colors[i];label.querySelector('input').onchange=updateLayers;$('layers').append(label);
  });
- $('total').textContent='Teycysol Â· '+groups.flat().length+' elementos';ready=true;frame();updateLayers();cut();$('message').hidden=true;
-},undefined,()=>{$('message').textContent='No se pudo cargar el modelo. Recarga la pÃ¡gina.'});
+ $('total').textContent='Teycysol · '+groups.flat().length+' elementos';ready=true;frame();updateLayers();cut();$('message').hidden=true;
+},undefined,()=>{$('message').textContent='No se pudo cargar el modelo. Recarga la página.'});
 $('fit').onclick=()=>frame();$('all').onclick=()=>{$('layers').querySelectorAll('input').forEach(el=>el.checked=true);updateLayers()};
 $('wire').onchange=e=>materials.forEach(m=>m.wireframe=e.target.checked);
 $('slice').oninput=()=>ready&&cut();$('cut').onclick=()=>{if(ready){$('slice').value=$('slice').value==='100'?50:100;cut()}};
 document.querySelectorAll('[data-camera]').forEach(el=>el.onclick=()=>frame(el.dataset.camera));
-renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
+let applyMotion, playing=false, started=0;
+const motionButton=$('motion'), phase=$('motionPhase');
+motionButton.onclick=()=>{
+ playing=!playing;
+ motionButton.setAttribute('aria-pressed',String(playing));
+ phase.hidden=!playing;
+ if(playing){started=performance.now();}else{applyMotion(0);}
+};
+renderer.setAnimationLoop(now=>{
+ if(playing){
+  const t=((now-started)%6000)/1000;
+  const progress=t<2.2?t/2.2:t<3?1:t<5.2?1-(t-3)/2.2:0;
+  applyMotion((1-Math.cos(Math.PI*progress))/2);
+  const label=t<2.2?'Abriendo':t<3?'Abierto':t<5.2?'Cerrando':'Cerrado';
+  if(phase.textContent!==label)phase.textContent=label;
+ }
+ controls.update();renderer.render(scene,camera);
+});
 const documentsDialog=$('documents');
 function showDrawing(){
  const selected=$('drawing').selectedOptions[0];
