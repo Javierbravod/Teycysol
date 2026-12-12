@@ -64,7 +64,7 @@ function cut(){
  materials.forEach(m=>{m.clippingPlanes=value===100?[]:[plane];m.needsUpdate=true});
  $('level').textContent=value===100?'Completo':value+' %';$('cut').setAttribute('aria-pressed',String(value<100));
 }
-const loader = new GLTFLoader();
+const modelLoader = new GLTFLoader();
 const originalMesh = '/assets/TL250.glb';
 async function loadModel() {
   try {
@@ -72,9 +72,9 @@ async function loadModel() {
     const response = await fetch(originalMesh + '.br');
     if (!response.ok || !response.body) throw new Error('Modelo comprimido no disponible');
     const buffer = await new Response(response.body.pipeThrough(decoder)).arrayBuffer();
-    return await loader.parseAsync(buffer, '/assets/');
+    return await modelLoader.parseAsync(buffer, '/assets/');
   } catch {
-    return loader.loadAsync(originalMesh);
+    return modelLoader.loadAsync(originalMesh);
   }
 }
 loadModel().then(gltf=>{
