@@ -64,7 +64,20 @@ function cut(){
  materials.forEach(m=>{m.clippingPlanes=value===100?[]:[plane];m.needsUpdate=true});
  $('level').textContent=value===100?'Completo':value+' %';$('cut').setAttribute('aria-pressed',String(value<100));
 }
-new GLTFLoader().load('/assets/TL250.glb',gltf=>{
+const loader = new GLTFLoader();
+const originalMesh = '/assets/TL250.glb';
+async function loadModel() {
+  try {
+    const decoder = new DecompressionStream('brotli');
+    const response = await fetch(originalMesh + '.br');
+    if (!response.ok || !response.body) throw new Error('Modelo comprimido no disponible');
+    const buffer = await new Response(response.body.pipeThrough(decoder)).arrayBuffer();
+    return await loader.parseAsync(buffer, '/assets/');
+  } catch {
+    return loader.loadAsync(originalMesh);
+  }
+}
+loadModel().then(gltf=>{
  scene.add(gltf.scene);bounds.setFromObject(gltf.scene);bounds.getCenter(center);bounds.getSize(size);
  gltf.scene.traverse(obj=>{if(obj.isMesh){groups[obj.userData.layer??0].push(obj);surface(obj)}});
  applyMotion=createBrakeMotion(gltf.scene,groups); $('motion').disabled=false;
@@ -73,7 +86,7 @@ new GLTFLoader().load('/assets/TL250.glb',gltf=>{
  label.firstChild.style.background=colors[i];label.querySelector('input').onchange=updateLayers;$('layers').append(label);
  });
  $('total').textContent='Teycysol · '+groups.flat().length+' elementos';ready=true;frame();updateLayers();cut();$('message').hidden=true;
-},undefined,()=>{$('message').textContent='No se pudo cargar el modelo. Recarga la página.'});
+}).catch(()=>{$('message').textContent='No se pudo cargar el modelo. Recarga la página.'});
 $('fit').onclick=()=>frame();$('all').onclick=()=>{$('layers').querySelectorAll('input').forEach(el=>el.checked=true);updateLayers()};
 $('wire').onchange=e=>materials.forEach(m=>m.wireframe=e.target.checked);
 $('slice').oninput=()=>ready&&cut();$('cut').onclick=()=>{if(ready){$('slice').value=$('slice').value==='100'?50:100;cut()}};
